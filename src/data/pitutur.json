@@ -1,0 +1,152 @@
+
+
+{
+  "senang": {
+    "pembuka": "Ada yang sedang terasa ringan hari ini. Nikmatilah, dan simpan rasa itu baik-baik.",
+
+
+
+    "renungan": "Siapa yang ingin Anda bagi kebaikan hari ini?",
+
+    "pitutur": [
+      {
+        "id": 5,
+        "jawa": "Ngundhuh wohing pakerti",
+        "arti": "Memetik buah dari perbuatan",
+        "makna": "Tetap berjuang karena yang dilakukan akan membuahkan hasil sepadan"
+      },
+      {
+        "id": 8,
+        "jawa": "Urip iku urup",
+        "arti": "Hidup itu nyala",
+        "makna": "Jadilah sosok yang bermanfaat bagi orang lain"
+      },
+      {
+        "id": 9,
+        "jawa": "Sapa sira sapa ingsun",
+        "arti": "Siapa kamu, siapa aku",
+        "makna": "Hormatilah prinsip, pandangan, dan keyakinan orang lain"
+      },
+      {
+        "id": 16,
+        "jawa": "Aja dadi uwong sing rumangsa bisa lan rumangsa pinter. Nanging dadiya uwong sing bisa lan pinter rumangsa",
+        "arti": "Jangan jadi orang yang merasa bisa dan merasa pintar, tetapi jadilah orang yang bisa dan pintar merasa",
+        "makna": "Jangan sombong atas diri sendiri, tetaplah terampil dan peka dengan sekitar"
+      },
+      {
+        "id": 17,
+        "jawa": "Aja mbedakake marang sak sapadha-pada",
+        "arti": "Jangan membeda-bedakan terhadap sesama",
+        "makna": "Hargai perbedaan, jangan membeda-bedakan sesama manusia"
+      },
+      {
+        "id": 19,
+        "jawa": "Sing wis lunga lalekno, sing durung teko entenono, sing wis ono syukurono",
+        "arti": "",
+        "makna": "Yang sudah pergi lupakanlah, yang belum datang tunggulah, dan yang sudah ada syukurilah"
+      }
+    ]
+  },
+  "tenang": {
+    "pembuka": "Apa pun yang Anda rasakan, Anda boleh mengambil jeda.",
+    "renungan": "Apa satu hal sederhana yang ingin Anda jalani dengan lebih sadar?",
+    "pitutur": [
+      {
+        "id": 2,
+        "jawa": "Adhang-adhang tetese embun",
+        "arti": "Menunggu setetes embun",
+        "makna": "Jangan memperjuangkan hal yang tidak pantas diperjuangkan"
+      },
+      {
+        "id": 3,
+        "jawa": "Gliyak-gliyak tumindak, sareh pakoleh",
+        "arti": "Bertindak hati-hati, lalu memperoleh hasil dengan tenang",
+        "makna": "Capailah impian walaupun dengan perlahan"
+      },
+      {
+        "id": 6,
+        "jawa": "Sabar sareh mesthi bakal pikoleh",
+        "arti": "Orang yang sabar pasti akan mendapatkan hasil",
+        "makna": "Lakukan dengan sabar dan tenang agar berhasil"
+      },
+      {
+        "id": 12,
+        "jawa": "Lamun sira durung wikan alamira pribadi, mara takona marang wong kang wus wikan",
+        "arti": "",
+        "makna": "Jika belum paham, bertanyalah kepada yang lebih ahli"
+      },
+      {
+        "id": 13,
+        "jawa": "Yen wedi aja wani-wani, yen wani aja wedi-wedi",
+        "arti": "Jika takut jangan berani-berani, jika berani jangan takut-takut",
+        "makna": "Jadilah pribadi yang mempunyai prinsip, tegas, dan tidak ragu ragu"
+      }
+    ]
+  },
+  "sedih": {
+    "pembuka": "Tidak semua hari terasa mudah. Pelan-pelan saja, Anda tidak sendirian di ruang ini.",
+    "renungan": "Apa satu hal kecil yang bisa membuat hari ini sedikit lebih ringan?",
+    "pitutur": [
+      {
+        "id": 1,
+        "jawa": "Ana dina, ana upa",
+        "arti": "Ada hari, ada nasi",
+        "makna": "Tetap berjuang karena setiap perjuangan selalu ada hasil yang nyata"
+      },
+      {
+        "id": 11,
+        "jawa": "Diobong ora kobong, disiram ora teles",
+        "arti": "Dibakar tidak terbakar, disiram tidak basah",
+        "makna": "Jadilah pribadi yang ulet, tekun, tangguh menghadapi segala ujian dan rintangan"
+      },
+      {
+        "id": 18,
+        "jawa": "Nek dipikir suwi suwi iku loro, nek dirsake yo tambah loro",
+        "arti": "Kalau dipikir lama-lama sakit, kalau dirasakan tambah sakit",
+        "makna": "Jangan overthinking jika ingin pikiran tetap ringan"
+      },
+      {
+        "id": 20,
+        "jawa": "Datan serik lamun ketaman, datan susah lamun kelangan",
+        "arti": "",
+        "makna": "Jangan mudah sakit hati saat tertimpa musibah, jangan mudah sedih saat kehilangan"
+      }
+    ]
+  },
+  "tegang": {
+    "pembuka": "Mungkin ada yang masih mengganjal. Tarik napas dulu, tidak ada yang perlu diselesaikan sekarang.",
+    "renungan": "Apa yang bisa Anda lepaskan, sekadar untuk malam ini?",
+    "pitutur": [
+      {
+        "id": 4,
+        "jawa": "Kena iwake aja nganti buthek banyune",
+        "arti": "Dapat ikannya, jangan sampai keruh airnya",
+        "makna": "Capailah impian tanpa membuat kerusakan"
+      },
+      {
+        "id": 7,
+        "jawa": "Kebat kliwat, gancang pincang",
+        "arti": "Cepat kelewat, kencang pincang",
+        "makna": "Jangan tergesa-gesa jika ingin hasil yang maksimal"
+      },
+      {
+        "id": 10,
+        "jawa": "Aja gumunan, aja getunan, aja kagetan, aja aleman",
+        "arti": "",
+        "makna": "Jangan mudah terheran-heran, jangan mudah menyesal, jangan mudah terkejut-kejut, jangan manja"
+      },
+      {
+        "id": 14,
+        "jawa": "Ngono ya ngono ning aja ngono",
+        "arti": "Begitu ya begitu, tapi jangan begitu",
+        "makna": "Bertindaklah sebebasnya, namun jangan merugikan orang lain"
+      },
+      {
+        "id": 15,
+        "jawa": "Sabar iku ingaran mustikaning laku",
+        "arti": "Kesabaran adalah perhiasan utama dari tingkah laku dan perjalanan hidup",
+        "makna": "Bertingkah laku dengan mengedepankan kesabaran adalah hal yang sangat indah"
+      }
+    ]
+  }
+}

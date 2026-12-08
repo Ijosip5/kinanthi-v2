@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Face detection test</title>
+  </head>
+  <body>
+    <video
+      id="camera"
+      width="640"
+      height="480"
+      autoplay
+      muted
+      playsinline
+      style="transform: scaleX(-1)"
+    ></video>
+    <p id="result">Loading models...</p>
+
+    <script type="module">
+      import { detectOnce, loadModels, startCamera } from './src/faceDetector.js'
+
+      const video = document.querySelector('#camera')
+      const resultText = document.querySelector('#result')
+
+      try {
+        await loadModels()
+        await startCamera(video)
+        resultText.textContent = 'No face detected'
+
+        let detecting = false
+        const timer = window.setInterval(async () => {
+          if (detecting) return
+          detecting = true
+
+          try {
+            const result = await detectOnce(video)
+            if (!result) {
+              resultText.textContent = 'No face detected'
+            } else {
+              const [expression, score] = Object.entries(result.expressions)
+                .sort((a, b) => b[1] - a[1])[0]
+              resultText.textContent =
+                `Expression: ${expression} (${Math.round(score * 100)}%) | Age: ${Math.round(result.age)}`
+            }
+          } catch (error) {
+            window.clearInterval(timer)
+            resultText.textContent = `Detection error: ${error.message}`
+          } finally {
+            detecting = false
+          }
+        }, 300)
+      } catch (error) {
+        resultText.textContent = `Setup error: ${error.message}`
+      }
+    </script>
+  </body>
+</html>
