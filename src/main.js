@@ -6,8 +6,21 @@ import '@fontsource/raleway/700.css'
 import pituturData from './data/pitutur.json'
 import { detectOnce, loadModels, startCamera } from './faceDetector.js'
 
+const PITUTUR_BASE_MS = 10000
+const PITUTUR_PER_WORD_MS = 600
+const PITUTUR_MIN_MS = 30000
+const PITUTUR_MAX_MS = 45000
+const REVEAL_DELAYS = {
+  heading: 0,
+  chip: 0,
+  opening: 1500,
+  pitutur: 4000,
+  reflection: 15000,
+}
+
 const app = document.querySelector('#app')
 const screenIds = ['cermin', 'capture', 'analysis', 'pitutur', 'closing']
+const viewportDebugEnabled = new URLSearchParams(window.location.search).get('debug') === '1'
 const emotionLabels = {
   senang: 'Senang',
   tenang: 'Tenang',
@@ -51,10 +64,23 @@ let manualFallbackMessage = ''
 let analysisReady = false
 let departureReady = false
 let trackingFrameId = null
+let trackingObserver = null
 let trackingDetection = null
 let trackingBox = null
 let trackingOpacity = 0
 let trackingLastSeenAt = 0
+
+function updateViewportDebug() {
+  const panel = document.querySelector('#viewport-debug')
+  if (!panel) return
+
+  panel.textContent = [
+    `viewport: ${window.innerWidth} × ${window.innerHeight}`,
+    `devicePixelRatio: ${window.devicePixelRatio}`,
+    `max-width: 899px: ${window.matchMedia('(max-width: 899px)').matches}`,
+    `portrait: ${window.matchMedia('(orientation: portrait)').matches}`,
+  ].join(' | ')
+}
 
 const screens = [
   {
@@ -220,7 +246,7 @@ function renderPitutur() {
 
   return `
     <main class="screen-main pitutur-main">
-      <div class="pitutur-heading reveal" style="--delay: 0s">
+      <div class="pitutur-heading reveal" style="--delay: ${REVEAL_DELAYS.heading}ms">
         <h1>Sebuah pitutur untuk Anda.</h1>
         <div class="photo-placeholder" data-photo-box>
           <img data-session-photo alt="Foto sementara" hidden />
@@ -228,15 +254,15 @@ function renderPitutur() {
           <button class="photo-hide" type="button" data-hide-photo aria-label="Sembunyikan foto">×</button>
         </div>
       </div>
-      <div class="pitutur-context reveal" style="--delay: 1s">
+      <div class="pitutur-context reveal" style="--delay: ${REVEAL_DELAYS.chip}ms">
         <span class="teal-chip">${context}</span>
         <span class="context-note">Konteks perkiraan, bukan definisi diri.</span>
       </div>
-      <section class="opening-row reveal" style="--delay: 1s">
+      <section class="opening-row reveal" style="--delay: ${REVEAL_DELAYS.opening}ms">
         <p class="section-marker orange-label">02 · NARASI<br />REFLEKTIF</p>
         <p class="opening-copy">${group.pembuka}</p>
       </section>
-      <section class="pitutur-card reveal" style="--delay: 4s">
+      <section class="pitutur-card reveal" style="--delay: ${REVEAL_DELAYS.pitutur}ms">
         <p class="section-marker">03 · PITUTUR JAWA</p>
         <div class="pitutur-card-content">
           <h2>${item.jawa}</h2>
@@ -245,7 +271,7 @@ function renderPitutur() {
         </div>
         <span class="card-ornament" aria-hidden="true">✳</span>
       </section>
-      <section class="reflection-row reveal" style="--delay: 9s">
+      <section class="reflection-row reveal" style="--delay: ${REVEAL_DELAYS.reflection}ms">
         <p class="section-marker teal-label">04 · PEMAKNAAN<br />& RENUNGAN</p>
         <p class="reflection-copy">${group.renungan}</p>
       </section>
@@ -646,6 +672,38 @@ function getRenderedFaceBox(detection, video, width, height) {
   }
 }
 
+function resizeTrackingCanvas() {
+  const canvas = app.querySelector(`canvas[data-face-overlay="${currentScreen}"]`)
+  const video = app.querySelector(`video[data-camera-view="${currentScreen}"]`)
+  if (!canvas || !video) return
+
+  const rect = video.getBoundingClientRect()
+  const ratio = window.devicePixelRatio || 1
+  const pixelWidth = Math.max(1, Math.round(rect.width * ratio))
+  const pixelHeight = Math.max(1, Math.round(rect.height * ratio))
+  if (canvas.width !== pixelWidth) canvas.width = pixelWidth
+  if (canvas.height !== pixelHeight) canvas.height = pixelHeight
+}
+
+function handleTrackingResize() {
+  if (!['cermin', 'capture'].includes(currentScreen)) return
+  trackingBox = null
+  resizeTrackingCanvas()
+}
+
+function observeTrackingPreview() {
+  trackingObserver?.disconnect()
+  trackingObserver = null
+  const video = app.querySelector(`video[data-camera-view="${currentScreen}"]`)
+  if (!video) return
+
+  if (window.ResizeObserver) {
+    trackingObserver = new ResizeObserver(handleTrackingResize)
+    trackingObserver.observe(video)
+  }
+  resizeTrackingCanvas()
+}
+
 function drawFaceTracking() {
   const canvas = app.querySelector(`canvas[data-face-overlay="${currentScreen}"]`)
   const video = app.querySelector(`video[data-camera-view="${currentScreen}"]`)
@@ -656,12 +714,7 @@ function drawFaceTracking() {
 
   const rect = video.getBoundingClientRect()
   const ratio = window.devicePixelRatio || 1
-  const pixelWidth = Math.round(rect.width * ratio)
-  const pixelHeight = Math.round(rect.height * ratio)
-  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-    canvas.width = pixelWidth
-    canvas.height = pixelHeight
-  }
+  resizeTrackingCanvas()
   const context = canvas.getContext('2d')
   if (context && rect.width && rect.height) {
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
@@ -810,7 +863,6 @@ function startAnalysis(token) {
 function startPituturTimer(token) {
   const selectors = [
     '.opening-copy',
-    '.pitutur-card h2',
     '.pitutur-meaning',
     '.pitutur-wisdom',
     '.reflection-copy',
@@ -820,7 +872,10 @@ function startPituturTimer(token) {
     .map((element) => element.textContent.trim())
     .join(' ')
   const wordCount = text.split(/\s+/).filter(Boolean).length
-  const duration = Math.min(22000, Math.max(12000, Math.ceil(wordCount * 300)))
+  const duration = Math.min(
+    PITUTUR_MAX_MS,
+    Math.max(PITUTUR_MIN_MS, PITUTUR_BASE_MS + PITUTUR_PER_WORD_MS * wordCount),
+  )
   startProgress(duration)
   scheduleTimeout(duration, token, () => goTo(4))
 }
@@ -828,6 +883,8 @@ function startPituturTimer(token) {
 function renderScreen(index) {
   cancelScreenTimers()
   if (trackingFrameId !== null) window.cancelAnimationFrame(trackingFrameId)
+  trackingObserver?.disconnect()
+  trackingObserver = null
   trackingFrameId = null
   trackingDetection = null
   trackingBox = null
@@ -861,11 +918,14 @@ function renderScreen(index) {
       ${screen.render()}
       ${footer(screen, index)}
       ${import.meta.env.DEV ? '<output class="face-debug" id="face-debug">wajah: 0 | skor: — | akumulasi 0 ms</output>' : ''}
+      ${viewportDebugEnabled ? '<output class="viewport-debug" id="viewport-debug" aria-live="polite"></output>' : ''}
     </section>
   `
+  updateViewportDebug()
   refreshCameraDisplays()
   refreshPhotoDisplays()
   if (currentScreen === 'cermin' || currentScreen === 'capture') {
+    observeTrackingPreview()
     trackingFrameId = window.requestAnimationFrame(drawFaceTracking)
   }
 
@@ -1003,9 +1063,14 @@ function initializeCameraAndModels() {
 
 renderScreen(0)
 initializeCameraAndModels()
+window.addEventListener('resize', handleTrackingResize)
+window.addEventListener('orientationchange', handleTrackingResize)
+window.addEventListener('resize', updateViewportDebug)
+window.addEventListener('orientationchange', updateViewportDebug)
 
 window.addEventListener('pagehide', () => {
   window.clearTimeout(detectorLoop)
   if (trackingFrameId !== null) window.cancelAnimationFrame(trackingFrameId)
+  trackingObserver?.disconnect()
   stream?.getTracks().forEach((track) => track.stop())
 })
